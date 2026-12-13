@@ -1,0 +1,230 @@
+/*
+ * ORCHESTRA — Industrial engineering theme
+ * LIGHT / SHARP: #ffffff base, dark #0f172a text, monospace,
+ * sharp borders (radius 0), clean industrial look.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --orch-bg: #ffffff;
+    --orch-surface: #f8fafc;
+    --orch-elevated: #f1f5f9;
+    --orch-border: #cbd5e1;
+    --orch-border-hover: #94a3b8;
+    --orch-accent: #0f172a;
+    --orch-accent-hover: #334155;
+    --orch-accent-subtle: rgba(15, 23, 42, 0.12);
+    --orch-text: #0f172a;
+    --orch-text-muted: #64748b;
+    --orch-text-dim: #94a3b8;
+    --orch-ok: #22c55e;
+    --orch-warn: #f59e0b;
+    --orch-err: #ef4444;
+    --orch-font: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+      "Liberation Mono", monospace;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-color: var(--orch-border);
+  }
+
+  html, body, #root, .app-shell {
+    background: var(--orch-bg);
+    color: var(--orch-text);
+    font-family: var(--orch-font);
+    font-feature-settings: "tnum" 1, "lnum" 0;
+    font-variant-numeric: tabular-nums;
+    height: 100%;
+    width: 100%;
+    overscroll-behavior: none;
+  }
+
+  body { @apply antialiased; }
+
+  ::selection { background: rgba(15, 23, 42, 0.15); color: var(--orch-text); }
+
+  :focus-visible {
+    outline: 2px solid var(--orch-accent);
+    outline-offset: 2px;
+  }
+
+  /* Угловатость по умолчанию: никаких скруглений "пузырей". */
+  button, input, select, textarea,
+  .btn, .card, .panel, .input, .metric,
+  .badge, .drop-zone, .image-frame, .table,
+  .orch-panel {
+    border-radius: 0 !important;
+  }
+
+  .font-sans, .font-serif, [class*="font-sans"], [class*="font-serif"] {
+    font-family: var(--orch-font) !important;
+  }
+
+  .orch-num {
+    font-family: var(--orch-font);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "lnum" 0;
+  }
+
+  .orch-panel {
+    background: var(--orch-surface);
+    border: 1px solid var(--orch-border);
+  }
+  .orch-panel:hover { border-color: var(--orch-border-hover); }
+
+  .orch-input {
+    background: var(--orch-bg);
+    border: 1px solid var(--orch-border);
+    color: var(--orch-text);
+  }
+  .orch-input:focus {
+    border-color: var(--orch-accent);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--orch-accent);
+  }
+
+  .orch-btn-accent {
+    background: var(--orch-accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+  }
+  .orch-btn-accent:hover { background: var(--orch-accent-hover); }
+  .orch-btn-accent:active { background: #0b111a; }
+
+  .orch-btn-ghost {
+    background: transparent;
+    border: 1px solid var(--orch-border);
+    color: var(--orch-text-muted);
+  }
+  .orch-btn-ghost:hover {
+    border-color: var(--orch-border-hover);
+    color: var(--orch-text);
+  }
+
+  .orch-scrollbar::-webkit-scrollbar { width: 8px; height: 8px; }
+  .orch-scrollbar::-webkit-scrollbar-track { background: var(--orch-bg); }
+  .orch-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--orch-elevated);
+    border: 1px solid var(--orch-border);
+  }
+  .orch-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--orch-border-hover); }
+
+  .orch-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 16px;
+    min-width: 16px;
+    padding: 0 6px;
+    border-radius: 0;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-family: var(--orch-font);
+  }
+
+  .orch-badge--closed, .orch-badge--healthy {
+    background: rgb(34 197 94 / 0.1);
+    color: var(--orch-ok);
+    border: 1px solid rgb(34 197 94 / 0.3);
+  }
+  .orch-badge--open, .orch-badge--unhealthy {
+    background: rgb(239 68 68 / 0.1);
+    color: var(--orch-err);
+    border: 1px solid rgb(239 68 68 / 0.3);
+  }
+  .orch-badge--half {
+    background: rgb(245 158 11 / 0.1);
+    color: var(--orch-warn);
+    border: 1px solid rgb(245 158 11 / 0.3);
+  }
+  .orch-badge--unknown {
+    background: rgb(15 23 42 / 0.05);
+    color: var(--orch-text-dim);
+    border: 1px solid var(--orch-border);
+  }
+
+  .orch-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .orch-dot--live {
+    background: var(--orch-ok);
+    box-shadow: 0 0 8px var(--orch-ok);
+  }
+  .orch-dot--dead { background: #94a3b8; }
+
+  table { border-collapse: collapse; width: 100%; font-family: var(--orch-font); }
+  th {
+    text-align: left;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--orch-text-dim);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--orch-border);
+  }
+  td {
+    padding: 10px;
+    border-bottom: 1px solid rgb(203 213 225 / 0.5);
+    font-size: 0.88rem;
+    color: var(--orch-text);
+    vertical-align: middle;
+  }
+  tr:hover td {
+    background: var(--orch-elevated);
+    border-color: var(--orch-border-hover);
+  }
+}
+
+@layer components {
+  .orch-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    color: var(--orch-accent);
+    font-family: var(--orch-font);
+  }
+  .orch-mono-digit { @apply font-mono tabular-nums; }
+}
+
+/* ── Design enforcement ──
+   Подавляет остаточные тёмные/скруглённые инлайн-классы Tailwind.         */
+@layer utilities {
+  html, body, #root, .app-shell,
+  [class*="bg-\[#080808\]"], [class*="bg-\[#0a0a0a\]"], [class*="bg-\[#0f0f0f\]"],
+  .bg-black, .bg-slate-800, .bg-\[\#0a0a0a\]\/50, .bg-\[\#0a0a0a\]\/40,
+  .bg-\[\#0a0a0a\]\/95, .bg-\[\#0a0a0a\]\/30 {
+    background-color: var(--orch-bg) !important;
+    color: var(--orch-text) !important;
+  }
+  .text-slate-400, .text-slate-500, .orch-text, .orch-text-muted, .orch-text-dim {
+    color: var(--orch-text) !important;
+  }
+  .text-slate-500, .orch-text-muted { color: var(--orch-text-muted) !important; }
+  .rounded-md, .rounded-lg, .rounded-xl, .rounded-full, .rounded, [class*="rounded-"] {
+    border-radius: 0 !important;
+  }
+  .border-slate-800, .border-slate-700, .border-white\/10 {
+    border-color: var(--orch-border) !important;
+  }
+  .shadow-md, .shadow-lg { box-shadow: none !important; }
+  .placeholder-slate-500::placeholder { color: var(--orch-text-dim) !important; }
+  .backdrop-blur, .backdrop-blur-md { backdrop-filter: none !important; }
+  ::selection { background: rgba(15,23,42,0.15); }
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+canvas { image-rendering: crisp-edges; }

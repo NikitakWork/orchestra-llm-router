@@ -1,0 +1,43 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build artifacts
+target/
+dist/
+build/
+*.egg-info/
+
+# Local env & secrets
+.env
+*.env.*
+!.env.example
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Caches, logs, local DBs
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+*.log
+*.db
+*.sqlite*
+data/
+
+# Model weights & binaries
+*.pt
+*.pth
+*.onnx
+*.npy
+*.gguf
+*.bin
+*.safetensors
+*.mp4

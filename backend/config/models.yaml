@@ -1,0 +1,83 @@
+# ORCHESTRA model registry. Secrets are referenced by ENV VAR NAME, never inlined.
+# Unknown fields are preserved. Performance profiles are null until measured.
+models:
+  - model_id: mock-model
+    version: "1.0.0"
+    display_name: "Mock (test/demo)"
+    engine: mock
+    capabilities: [streaming, tool_calling, json_mode]
+    modalities: [text]
+    max_context_tokens: 8192
+    quantization: none
+    availability: available
+    backends:
+      - id: mock-1
+        engine: mock
+        endpoint: "mock://local"
+        backend_model: mock-model
+        concurrency_limit: 32
+        weight: 1.0
+        health: healthy
+        availability: available
+
+  - model_id: mock-large
+    version: "1.0.0"
+    display_name: "Mock large-context"
+    engine: mock
+    capabilities: [streaming]
+    modalities: [text]
+    max_context_tokens: 32768
+    quantization: none
+    availability: available
+    backends:
+      - id: mock-large-1
+        engine: mock
+        endpoint: "mock://local"
+        backend_model: mock-large
+        concurrency_limit: 8
+        weight: 1.0
+        health: healthy
+        availability: available
+
+  # Real engines. Health is UNKNOWN until probed; router excludes UNHEALTHY only.
+  # Set api_key_env to the NAME of an env var holding the key (e.g. ORCHESTRA_BACKEND_VLLM_KEY).
+  # Note: endpoints use host.docker.internal for Docker networking; localhost/127.0.0.1 blocked by SSRF protection.
+  - model_id: vllm-qwen
+    version: "1.0.0"
+    display_name: "Qwen via vLLM"
+    engine: vllm
+    capabilities: [streaming, tool_calling, json_mode, prefix_cache]
+    modalities: [text]
+    max_context_tokens: 32768
+    quantization: unknown
+    availability: unknown
+    backends:
+      - id: vllm-1
+        engine: vllm
+        endpoint: "http://host.docker.internal:8000"
+        backend_model: Qwen/Qwen2.5-7B-Instruct
+        concurrency_limit: 32
+        weight: 1.0
+        health: unknown
+        availability: unknown
+        # api_key_env: ORCHESTRA_BACKEND_VLLM_KEY
+
+  - model_id: sglang-qwen
+    version: "1.0.0"
+    display_name: "Qwen via SGLang"
+    engine: sglang
+    capabilities: [streaming, tool_calling, json_mode, prefix_cache]
+    modalities: [text]
+    max_context_tokens: 32768
+    quantization: unknown
+    availability: unknown
+    backends:
+      - id: sglang-1
+        engine: sglang
+        endpoint: "http://host.docker.internal:30000"
+        backend_model: Qwen/Qwen2.5-7B-Instruct
+        concurrency_limit: 32
+        weight: 1.0
+        health: unknown
+        availability: unknown
+        # api_key_env: ORCHESTRA_BACKEND_SGLANG_KEY

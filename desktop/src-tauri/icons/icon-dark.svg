@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Orchestra dark icon</title>
+  <desc>Orchestra LLM推論オーケストレーション ダークアイコン — Orchestra dark icon</desc>
+  <rect width="128" height="128" fill="#0f172a" />
+  <circle cx="34" cy="44" r="6" fill="#ff6b00" />
+  <circle cx="94" cy="44" r="6" fill="#ff6b00" />
+  <circle cx="64" cy="84" r="6" fill="#ff6b00" />
+  <line x1="40" y1="44" x2="58" y2="64" stroke="#ff6b00" stroke-width="2" />
+  <line x1="58" y1="64" x2="88" y2="44" stroke="#ff6b00" stroke-width="2" />
+  <line x1="40" y1="44" x2="58" y2="84" stroke="#ff6b00" stroke-width="2" />
+  <line x1="58" y1="84" x2="88" y2="44" stroke="#ff6b00" stroke-width="2" />
+  <circle cx="64" cy="64" r="10" fill="#0f172a" stroke="#ff6b00" stroke-width="2" />
+  <circle cx="64" cy="64" r="4" fill="#ff6b00" />
+  <text x="64" y="116" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="8" font-weight="bold" fill="#ff6b00" text-anchor="middle">OR</text>
+</svg>

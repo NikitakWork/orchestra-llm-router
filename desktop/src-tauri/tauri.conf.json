@@ -1,0 +1,63 @@
+{
+  "productName": "Orchestra - LLM Inference Orchestration",
+  "version": "1.0.0",
+  "identifier": "com.capri.orchestra",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5175",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ws://localhost:8001 wss://localhost:8001 http://localhost:8001 https://localhost:8001 http://127.0.0.1:8001 https://127.0.0.1:8001 tauri:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self';",
+      "capabilities": [
+        {
+          "identifier": "orchestra-core",
+          "description": "Core window permissions",
+          "permissions": ["core:default", "core:window:allow-close"]
+        },
+        {
+          "identifier": "orchestra-dialog",
+          "description": "File open/save dialogs",
+          "permissions": ["dialog:allow-open", "dialog:allow-save", "dialog:allow-message"]
+        },
+        {
+          "identifier": "orchestra-fs",
+          "description": "Read-only filesystem access",
+          "permissions": ["fs:allow-read-file", "fs:allow-read-dir", "fs:allow-exists"]
+        },
+        {
+          "identifier": "orchestra-shell",
+          "description": "Open external URLs and files",
+          "permissions": ["shell:allow-open"]
+        },
+        {
+          "identifier": "orchestra-opener",
+          "description": "Open URLs in default browser",
+          "permissions": ["opener:default", "opener:allow-open-url", "opener:allow-open-path"]
+        }
+      ]
+    },
+    "windows": [
+      {
+        "title": "Orchestra - LLM Inference Orchestration",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 700,
+        "resizable": true
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "dashboard": {
+    "id": null,
+    "uid": "orchestra-gateway",
+    "title": "ORCHESTRA — Gateway",
+    "tags": ["orchestra"],
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "refresh": "10s",
+    "panels": [
+      {
+        "type": "stat",
+        "title": "Requests / sec",
+        "gridPos": {"x": 0, "y": 0, "w": 3, "h": 3},
+        "targets": [
+          {
+            "expr": "sum(rate(orchestra_requests_total[1m]))",
+            "legendFormat": "req/s",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "title": "Error rate",
+        "gridPos": {"x": 3, "y": 0, "w": 3, "h": 3},
+        "targets": [
+          {
+            "expr": "sum(rate(orchestra_errors_total[1m])) / sum(rate(orchestra_requests_total[1m])) * 100",
+            "legendFormat": "errors %",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "title": "In-flight",
+        "gridPos": {"x": 6, "y": 0, "w": 3, "h": 3},
+        "targets": [
+          {
+            "expr": "sum(orchestra_in_flight)",
+            "legendFormat": "in-flight",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "stat",
+        "title": "Queue depth",
+        "gridPos": {"x": 9, "y": 0, "w": 3, "h": 3},
+        "targets": [
+          {
+            "expr": "orchestra_queue_depth",
+            "legendFormat": "queue",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Request duration (p95)",
+        "gridPos": {"x": 0, "y": 3, "w": 8, "h": 6},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum by (le, model, backend) (rate(orchestra_request_duration_seconds_bucket[1m])))",
+            "legendFormat": "p95 {{model}}:{{backend}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "TTFT (p95)",
+        "gridPos": {"x": 8, "y": 3, "w": 8, "h": 6},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum by (le, model, backend) (rate(orchestra_ttft_seconds_bucket[1m])))",
+            "legendFormat": "TTFT p95 {{model}}:{{backend}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Backend health",
+        "gridPos": {"x": 0, "y": 9, "w": 8, "h": 4},
+        "targets": [
+          {
+            "expr": "orchestra_backend_health",
+            "legendFormat": "{{model}}:{{backend}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Circuit breaker state",
+        "gridPos": {"x": 8, "y": 9, "w": 8, "h": 4},
+        "targets": [
+          {
+            "expr": "orchestra_circuit_state",
+            "legendFormat": "{{model}}:{{backend}}",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "templating": {"list": []},
+    "annotations": {"list": []}
+  },
+  "overwrite": true
+}

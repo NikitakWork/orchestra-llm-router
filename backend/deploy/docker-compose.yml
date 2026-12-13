@@ -1,0 +1,128 @@
+# ORCHESTRA — Docker Compose demonstration release.
+#
+# Запуск:
+#   docker compose up -d
+#
+# ORCHESTRA обслуживает на :8001. Mock-бэкенд (протокол-совместимый с vLLM/SGLang)
+# на :9000. Prometheus на :9090. Grafana на :3000.
+#
+# Секреты не хардкодятся: ORCHESTRA_API_KEYS берётся из окружения (.env).
+#
+# Примечание: на этом хосте нет NVIDIA GPU, поэтому vLLM/SGLang с CUDA не
+# запускаются локально. Mock-бэкенд используется для демо; реальные vLLM/SGLang
+# подключаются как удалённые сервисы через ORCHESTRA_MODEL__... / config/models.yaml.
+
+services:
+  # ------------------------------------------------------------------ #
+  # ORCHESTRA gateway
+  # ------------------------------------------------------------------ #
+  orchestra:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: orchestra:latest
+    container_name: orchestra
+    ports:
+      - "8001:8001"
+    environment:
+      - ORCHESTRA_LOG_LEVEL=INFO
+      - ORCHESTRA_JSON_LOGS=true
+      - ORCHESTRA_HOST=0.0.0.0
+      - ORCHESTRA_PORT=8001
+      - ORCHESTRA_STORAGE_BACKEND=sqlite
+      - ORCHESTRA_SQLITE_PATH=/data/orchestra.db
+      - ORCHESTRA_REGISTRY_YAML=/app/config/models.yaml
+      - ORCHESTRA_REQUEST_TIMEOUT_S=120
+      - ORCHESTRA_MAX_QUEUE_SIZE=1000
+      - ORCHESTRA_GLOBAL_CONCURRENCY=64
+      - ORCHESTRA_PER_USER_CONCURRENCY=8
+      - ORCHESTRA_PER_BACKEND_CONCURRENCY=32
+      - ORCHESTRA_ROUTING_POLICY=health_load
+      # Auth: задайте ORCHESTRA_API_KEYS="ключ1,ключ2" в .env, иначе auth отключён.
+      - ORCHESTRA_API_KEYS=${ORCHESTRA_API_KEYS:-}
+      - ORCHESTRA_OTEL_ENABLED=false
+    volumes:
+      - orchestra-data:/data
+    depends_on:
+      mock-backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - orchestra-net
+
+  # ------------------------------------------------------------------ #
+  # Mock inference backend (protocol-compatible with vLLM/SGLang).
+  # NOT a real inference engine — for demo and adapter validation only.
+  # ------------------------------------------------------------------ #
+  mock-backend:
+    image: python:3.12-slim
+    container_name: orchestra-mock-backend
+    ports:
+      - "9000:8000"
+    working_dir: /app
+    volumes:
+      - ${ORCHESTRA_PROJECT_ROOT:-..}/tests/mock_backend.py:/app/mock_backend.py:ro
+    command: >
+      sh -c "pip install -q fastapi uvicorn && python -m uvicorn mock_backend:build_mock_engine_app --factory --host 0.0.0.0 --port 8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - orchestra-net
+
+  # ------------------------------------------------------------------ #
+  # Prometheus (scraps ORCHESTRA /metrics)
+  # ------------------------------------------------------------------ #
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: orchestra-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/etc/prometheus/console_libraries
+      - --web.console.templates=/etc/prometheus/consoles
+    networks:
+      - orchestra-net
+
+  # ------------------------------------------------------------------ #
+  # Grafana
+  # ------------------------------------------------------------------ #
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: orchestra-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    depends_on:
+      - prometheus
+    networks:
+      - orchestra-net
+
+volumes:
+  orchestra-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  orchestra-net:
+    driver: bridge
