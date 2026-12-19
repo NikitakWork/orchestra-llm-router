@@ -165,7 +165,7 @@ One run per mode; no repetitions.
 - `simulate-failure`: before the fix, open with the default config (`POST` returned 200 without credentials; verified). It takes a node out of rotation for all users.
 - `/metrics`: never had auth (verified 200 without credentials); also exposes host CPU/memory and backend names.
 - `/health/live`, `/health/ready`: unauthenticated by design (ready exposes counts only).
-- With auth off, `POST /v1/models` / `DELETE /v1/models/{id}` are open: anyone who can reach the port can register a backend endpoint or delete models. The registry has an SSRF guard for endpoints (cloud metadata hosts blocked) but `main.py` forces `ORCHESTRA_ALLOW_PRIVATE_ENDPOINTS=1`, so loopback/private targets are accepted.
+- With auth off, `POST /v1/models` / `DELETE /v1/models/{id}` are open: anyone who can reach the port can register a backend endpoint or delete models. The registry has an SSRF guard for endpoints (cloud metadata hosts blocked) but `main.py` defaults `ORCHESTRA_ALLOW_PRIVATE_ENDPOINTS=1`, so loopback/private targets are accepted.
 - CORS: allow-list from `ORCHESTRA_CORS_ORIGINS` (default localhost:5175, 127.0.0.1:5175, tauri origins), `allow_credentials=False`, methods and headers `*`.
   Verified: preflight from `http://evil.example` -> 400; from `http://localhost:5175` -> 200 with matching `access-control-allow-origin`.
 - Default bind is `127.0.0.1`. The Docker image and compose set `0.0.0.0`; compose published `8001`, `9000`, `9090`, `3000` on all host interfaces and Grafana defaulted to `admin/admin`.
@@ -177,7 +177,7 @@ One run per mode; no repetitions.
 - `/metrics`: with keys configured it requires a key; without keys only loopback clients are served unless `ORCHESTRA_METRICS_PUBLIC=true`.
 - Startup warning when bound to a non-loopback host with no API keys.
 - Compose: ports bound to `127.0.0.1`, Grafana password required, `ORCHESTRA_METRICS_PUBLIC=true` for the Prometheus container.
-- Tests: `backend/tests/test_security_defaults.py` (9 tests). Verified by `pytest` only, not re-run against Docker.
+- Tests: `backend/tests/test_security_defaults.py` (10 tests). Verified by `pytest` only, not re-run against Docker.
 - Not changed: open `POST/DELETE /v1/models` when no keys are set; constant-time key compare; rate limiting.
 
 ## 5. What the vLLM / SGLang / PostgreSQL / compose coverage actually is
@@ -200,6 +200,6 @@ One run per mode; no repetitions.
 - `half_open` is only visible after a request triggers `allow()`; `/v1/router/status` and `orchestra_circuit_state` show `open` until then.
 - `latency` policy has no exploration; `fairness` counts only completed requests.
 - `max_retries=1` => at most 2 attempts per request; with more than 2 backends the rest are never tried.
-- `main.py` always sets `ORCHESTRA_ALLOW_PRIVATE_ENDPOINTS=1` (needed for local Ollama).
+- `main.py` defaults `ORCHESTRA_ALLOW_PRIVATE_ENDPOINTS=1` (needed for local Ollama).
 - Desktop UI's "Simulate node failure" now returns 404 unless the gateway runs with `ORCHESTRA_ENABLE_SIMULATE_FAILURE=true`; the UI was not adapted or tested.
 - `npm audit`: 3 vulnerabilities (esbuild <=0.24.2 via vite 5 dev server, i18next <26.3.4, 1 critical not identified in the output captured) — not triaged.
