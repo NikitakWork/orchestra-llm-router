@@ -1,0 +1,25 @@
+{
+  "mode": "kill-proxy",
+  "policy": "fairness",
+  "requests": 100,
+  "concurrency": 4,
+  "success": 100,
+  "failed": 0,
+  "success_rate_pct": 100.0,
+  "latency_ms_p50": 1588.9,
+  "latency_ms_p95": 29234.0,
+  "latency_ms_mean": 5522.3,
+  "by_backend_total": {
+    "ollama-fast": 21,
+    "ollama-quality": 79
+  },
+  "by_backend_started_after_failure": {
+    "ollama-quality": 51
+  },
+  "failover_responses": 3,
+  "failure_call_ms": 4.6,
+  "failure_to_first_survivor_response_ms": 4773.7,
+  "failure_to_last_target_served_request_ms": null,
+  "errors": [],
+  "wall_s": 139.7
+}

@@ -20,7 +20,7 @@ orchestra-llm-router/
 │   │   ├── routing/                # Deterministic Router + CircuitBreakerRegistry
 │   │   ├── scheduler/              # Bounded priority & concurrency scheduler
 │   │   └── storage/                # Memory, SQLite, PostgreSQL backends
-│   └── tests/                      # 106 pytest unit & integration tests
+│   └── tests/                      # 116 pytest unit & integration tests
 ├── desktop/
 │   ├── public/                     # Custom SVG favicon
 │   ├── src/

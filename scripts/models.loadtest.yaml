@@ -1,0 +1,50 @@
+# Load-test registry: ollama-fast is reached through scripts/tcpproxy.py (127.0.0.1:11435 -> 11434)
+# so it can be killed for real; ollama-quality talks to Ollama directly.
+# ORCHESTRA local real-inference registry (Ollama only, no MockAdapter).
+# Both backends run on local Ollama (127.0.0.1:11434) within 16 GB RAM budget:
+#   - ollama-fast:    qwen2.5:1.5b (~1.0 GB) — low-latency / low-cost tier
+#   - ollama-quality: qwen2:latest (~4.4 GB) — higher-capacity / quality tier
+models:
+  - model_id: orchestra-local
+    version: "1.0.0"
+    display_name: "ORCHESTRA Local Router (Ollama)"
+    engine: ollama
+    capabilities: [streaming]
+    modalities: [text]
+    max_context_tokens: 32768
+    quantization: q4_k_m
+    availability: available
+    backends:
+      - id: ollama-fast
+        engine: ollama
+        endpoint: "http://127.0.0.1:11435"
+        backend_model: "qwen2.5:1.5b"
+        concurrency_limit: 8
+        weight: 1.0
+        cost_per_1k_prompt_tokens: 0.02
+        cost_per_1k_completion_tokens: 0.05
+        health: unknown
+        availability: unknown
+        labels:
+          tier: fast
+          class: "1.5B"
+        metadata:
+          prior_latency_ms: 350.0
+          tier: fast
+
+      - id: ollama-quality
+        engine: ollama
+        endpoint: "http://127.0.0.1:11434"
+        backend_model: "qwen2:latest"
+        concurrency_limit: 4
+        weight: 1.6
+        cost_per_1k_prompt_tokens: 0.12
+        cost_per_1k_completion_tokens: 0.30
+        health: unknown
+        availability: unknown
+        labels:
+          tier: quality
+          class: "7B"
+        metadata:
+          prior_latency_ms: 1400.0
+          tier: quality
