@@ -36,7 +36,7 @@ These exist in the code and have unit tests, but were never run against the real
 
 ## Quick start
 
-Requires Python 3.12+ (3.13 was used for verification; 3.12 was not tried), Node 20+ for the console, and Ollama.
+Requires Python 3.12+ (3.13 was used for verification; 3.12 was not tried), Node for the console (v22.23.5 was used), and Ollama.
 
 ```bash
 ollama pull qwen2.5:1.5b
