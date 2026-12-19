@@ -23,7 +23,7 @@ services:
     image: orchestra:latest
     container_name: orchestra
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     environment:
       - ORCHESTRA_LOG_LEVEL=INFO
       - ORCHESTRA_JSON_LOGS=true
@@ -41,6 +41,9 @@ services:
       # Auth: задайте ORCHESTRA_API_KEYS="ключ1,ключ2" в .env, иначе auth отключён.
       - ORCHESTRA_API_KEYS=${ORCHESTRA_API_KEYS:-}
       - ORCHESTRA_OTEL_ENABLED=false
+      # Prometheus scrapes /metrics from another container; port 8001 is bound to loopback on the host.
+      # With ORCHESTRA_API_KEYS set, /metrics requires a key instead (add authorization to prometheus.yml).
+      - ORCHESTRA_METRICS_PUBLIC=true
     volumes:
       - orchestra-data:/data
     depends_on:
@@ -63,7 +66,7 @@ services:
     image: python:3.12-slim
     container_name: orchestra-mock-backend
     ports:
-      - "9000:8000"
+      - "127.0.0.1:9000:8000"
     working_dir: /app
     volumes:
       - ${ORCHESTRA_PROJECT_ROOT:-..}/tests/mock_backend.py:/app/mock_backend.py:ro
@@ -85,7 +88,7 @@ services:
     image: prom/prometheus:v2.53.0
     container_name: orchestra-prometheus
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
@@ -104,10 +107,10 @@ services:
     image: grafana/grafana:11.2.0
     container_name: orchestra-grafana
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana-data:/var/lib/grafana

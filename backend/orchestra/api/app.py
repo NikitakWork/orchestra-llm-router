@@ -116,6 +116,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if settings.allow_private_endpoints:
         os.environ["ORCHESTRA_ALLOW_PRIVATE_ENDPOINTS"] = "1"
     configure_logging(settings.log_level, settings.json_logs)
+    if not settings.auth_enabled() and settings.host not in ("127.0.0.1", "localhost", "::1"):
+        log.warning(
+            "ORCHESTRA_API_KEYS is empty and host=%s: the gateway and control plane are unauthenticated",
+            settings.host,
+        )
     state = AppState()
     state.settings = settings
 
@@ -141,7 +146,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request_timeout_s=settings.request_timeout_s,
         )
         # router
-        state.breakers = CircuitBreakerRegistry(failure_threshold=5, recovery_timeout_s=30.0)
+        state.breakers = CircuitBreakerRegistry(
+            failure_threshold=settings.breaker_failure_threshold,
+            recovery_timeout_s=settings.breaker_recovery_timeout_s,
+        )
         state.router = Router(
             state.registry,
             state.breakers,

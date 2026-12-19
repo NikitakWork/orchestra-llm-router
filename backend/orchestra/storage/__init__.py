@@ -6,7 +6,7 @@ from orchestra.storage.base import Storage
 from orchestra.storage.memory import MemoryStorage
 from orchestra.storage.sqlite import SQLiteStorage
 
-__all__ = ["MemoryStorage", "PostgresStorage", "SQLiteStorage", "Storage", "build_storage"]
+__all__ = ["MemoryStorage", "SQLiteStorage", "Storage", "build_storage"]
 
 
 def build_storage(backend: str, *, sqlite_path: str, postgres_dsn: str | None) -> Storage:
