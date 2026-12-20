@@ -39,6 +39,8 @@ def make_settings(**overrides) -> Settings:
         "per_backend_concurrency": 4,
         "max_retries": 1,
         "health_poll_interval_s": 0.0,
+        "enable_simulate_failure": True,
+        "metrics_public": True,
     }
     base.update(overrides)
     return Settings(**base)

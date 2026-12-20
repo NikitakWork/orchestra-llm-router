@@ -25,3 +25,24 @@ async def require_auth(
         token = x_api_key.strip()
     if token is None or token not in keys:
         raise AuthenticationError("invalid or missing API key")
+
+
+_LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+async def require_metrics_access(request: Request) -> None:
+    """Guard for /metrics: API key when configured, otherwise loopback-only unless metrics_public."""
+    orchestra_state = getattr(request.app.state, "orchestra", None)
+    settings = getattr(orchestra_state, "settings", None) or get_settings()
+    if settings.auth_enabled():
+        await require_auth(
+            request,
+            authorization=request.headers.get("authorization"),
+            x_api_key=request.headers.get("x-api-key"),
+        )
+        return
+    if settings.metrics_public:
+        return
+    client = request.client.host if request.client else ""
+    if client not in _LOOPBACK:
+        raise AuthenticationError("/metrics is restricted to loopback; set ORCHESTRA_API_KEYS or ORCHESTRA_METRICS_PUBLIC=true")

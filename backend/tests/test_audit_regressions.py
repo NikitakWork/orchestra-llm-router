@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import time
 from collections.abc import AsyncIterator
 
@@ -324,13 +323,12 @@ async def test_inflight_gauge_no_double_decrement_on_cancellation():
         async def do_stream():
             async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=app), base_url="http://testserver"
-            ) as client:
-                async with client.stream(
-                    "POST",
-                    "/v1/chat/completions",
-                    json={"model": "mcancel", "messages": [{"role": "user", "content": "hi"}], "stream": True},
-                ) as resp:
-                    await resp.aread()
+            ) as client, client.stream(
+                "POST",
+                "/v1/chat/completions",
+                json={"model": "mcancel", "messages": [{"role": "user", "content": "hi"}], "stream": True},
+            ) as resp:
+                await resp.aread()
 
         st_task = asyncio.create_task(do_stream())
         await asyncio.sleep(0.05)

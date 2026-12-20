@@ -40,6 +40,12 @@ class Settings(BaseSettings):
     # If empty, auth is disabled (documented). Comma-separated list of allowed keys.
     api_keys: str = ""  # ORCHESTRA_API_KEYS="k1,k2"
     auth_header: str = "Authorization"
+    # Safe-by-default exposure of operational endpoints.
+    # simulate-failure is a fault-injection control: disabled unless explicitly enabled.
+    enable_simulate_failure: bool = False
+    # /metrics: with API keys configured it needs a key. Without keys it is served to
+    # loopback clients only, unless metrics_public is set (e.g. Prometheus on another host).
+    metrics_public: bool = False
 
     # --- scheduler ---
     request_timeout_s: float = 120.0
@@ -48,6 +54,10 @@ class Settings(BaseSettings):
     per_user_concurrency: int = 8
     per_backend_concurrency: int = 32
     max_retries: int = 1  # bounded retries against alternate backends
+
+    # --- circuit breaker ---
+    breaker_failure_threshold: int = 5
+    breaker_recovery_timeout_s: float = 30.0
 
     # --- backend http ---
     backend_connect_timeout_s: float = 5.0

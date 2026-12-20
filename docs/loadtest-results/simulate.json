@@ -1,0 +1,25 @@
+{
+  "mode": "simulate",
+  "policy": "fairness",
+  "requests": 100,
+  "concurrency": 4,
+  "success": 100,
+  "failed": 0,
+  "success_rate_pct": 100.0,
+  "latency_ms_p50": 6556.7,
+  "latency_ms_p95": 21808.4,
+  "latency_ms_mean": 9699.7,
+  "by_backend_total": {
+    "ollama-quality": 75,
+    "ollama-fast": 25
+  },
+  "by_backend_started_after_failure": {
+    "ollama-quality": 51
+  },
+  "failover_responses": 0,
+  "failure_call_ms": 5.4,
+  "failure_to_first_survivor_response_ms": 12011.6,
+  "failure_to_last_target_served_request_ms": null,
+  "errors": [],
+  "wall_s": 243.1
+}

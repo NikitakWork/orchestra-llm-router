@@ -8,11 +8,11 @@ import time
 from collections.abc import AsyncIterator
 from typing import Any
 
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
-from orchestra.api.auth import require_auth
+from orchestra.api.auth import require_auth, require_metrics_access
 from orchestra.core.errors import (
     AdapterError,
     BackendUnavailableError,
@@ -174,6 +174,9 @@ async def simulate_backend_failure(
     request: Request, model_id: str, backend_id: str, body: SimulateFailureBody
 ) -> dict:
     st = _state(request)
+    if not st.settings.enable_simulate_failure:
+        # Fault injection is off by default; answer as if the route does not exist.
+        raise HTTPException(status_code=404, detail="Not Found")
     model = await st.registry.get_model(model_id)
     if model is None:
         raise ModelNotFoundError(f"model '{model_id}' not found")
@@ -511,7 +514,7 @@ async def _stream(
 # --------------------------------------------------------------------------- #
 # Metrics
 # --------------------------------------------------------------------------- #
-@router.get("/metrics", response_class=PlainTextResponse)
+@router.get("/metrics", response_class=PlainTextResponse, dependencies=[Depends(require_metrics_access)])
 async def metrics(request: Request) -> PlainTextResponse:
     st = _state(request)
     await _update_resource_gauges(st)

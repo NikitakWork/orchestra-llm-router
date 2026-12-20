@@ -6,7 +6,14 @@ from fastapi.testclient import TestClient
 
 from orchestra.api.app import create_app
 from orchestra.config.settings import Settings
-from orchestra.registry.models import Availability, BackendInstance, Capability, Engine, HealthStatus, ModelInfo
+from orchestra.registry.models import (
+    Availability,
+    BackendInstance,
+    Capability,
+    Engine,
+    HealthStatus,
+    ModelInfo,
+)
 
 
 def _make_two_backend_app() -> TestClient:
@@ -16,6 +23,7 @@ def _make_two_backend_app() -> TestClient:
         health_poll_interval_s=0,
         registry_yaml="/nonexistent.yaml",
         max_retries=1,
+        enable_simulate_failure=True,
     )
     app = create_app(settings)
     client = TestClient(app)

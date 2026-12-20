@@ -6,7 +6,6 @@ build-backend = "hatchling.build"
 name = "orchestra"
 version = "0.1.0"
 description = "ORCHESTRA — modular LLM inference orchestration and serving platform"
-readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "ORCHESTRA contributors" }]

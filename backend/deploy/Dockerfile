@@ -11,10 +11,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Application code & Python dependencies (runtime with otel extra for tracing; --pre for beta instrumentation).
-COPY pyproject.toml README.md ./
+COPY pyproject.toml ./
 COPY orchestra/ ./orchestra/
 COPY config/ ./config/
-COPY docs/ ./docs/
 RUN pip install --no-cache-dir --pre -e ".[otel]" \
     && pip install --no-cache-dir uv
 
